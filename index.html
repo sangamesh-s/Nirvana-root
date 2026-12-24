@@ -1,54 +1,371 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>nirvana-root</title>
-<style>
-:root{color-scheme:light;--bg:#f5f6fb;--card:#fff;--ink:#1c2033;--mute:#666d85;--line:#dfe2ee;--acc:#4453d6;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12141d;--card:#1c1f2c;--ink:#eceef8;--mute:#9ca3bd;--line:#31364a;--acc:#96a1ff;--on:#12141d}}
-body{margin:0;color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh;background:radial-gradient(circle at 10% 10%,#8b7bff88,transparent 45%),radial-gradient(circle at 90% 35%,#38d6c988,transparent 45%),radial-gradient(circle at 30% 90%,#ff8fc788,transparent 45%),var(--bg) fixed}
-main{max-width:44rem;margin:1rem auto;width:calc(100% - 1.5rem);box-sizing:border-box;padding:1rem;border-radius:1.6rem}
-h1{margin:.3rem 0 0}p{color:var(--mute);margin:.3rem 0 1rem}
-nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
-button,select,.add{font:inherit;color:var(--ink);border-radius:2rem;padding:.45rem .75rem;cursor:pointer;border:1px solid var(--line)}
-ul{list-style:none;padding:0}
-li{display:flex;gap:.5rem;align-items:center;border-radius:1rem;padding:.6rem;margin:.4rem 0}
-li span{flex:1;overflow-wrap:anywhere}small{display:block;color:var(--mute)}
-input[type=file]{display:none}
-main,li,button,select{background:color-mix(in srgb,var(--card) 50%,transparent);border:1px solid color-mix(in srgb,#fff 45%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 6px 24px #0002,inset 0 1px 0 #fff5}
-[aria-pressed=true],.add{background:var(--acc);color:var(--on)}
-</style></head><body><main>
-<h1>nirvana-root</h1><p>Your files are saved only in this browser on this device. Keep the originals too.</p>
-<nav id="subs"></nav><button id="ren">Rename subject</button>
-<span id="rbox" hidden><input id="rname" aria-label="Subject name"> <button id="rsave">Save</button></span>
-<nav id="types"></nav>
-<nav><select id="mod" aria-label="Module"></select><label class="add">+ Add files<input id="file" type="file" multiple></label></nav>
-<p id="msg" role="status"></p><ul id="list"></ul>
-</main><script>
-const $=id=>document.getElementById(id),TYPES=['Notes','Question bank','Slides'];
-let names=[1,2,3,4,5].map(n=>'Subject '+n),s=0,t=0,db;
-try{const v=JSON.parse(localStorage.getItem('names'));if(v&&v.length===5)names=v}catch(e){}
-for(let i=1;i<=6;i++)$('mod').add(new Option('Module '+i,i));
-const say=m=>$('msg').textContent=m;
-const store=m=>db.transaction('f',m).objectStore('f');
-function tabs(el,arr,cur,pick){el.replaceChildren(...arr.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{pick(i);draw()};return b}))}
-function draw(){
-tabs($('subs'),names,s,i=>{s=i;$('rbox').hidden=true});tabs($('types'),TYPES,t,i=>t=i);say('');
-if(!db){$('list').replaceChildren();return}
-const r=store('readonly').getAll();
-r.onsuccess=()=>{const items=r.result.filter(f=>f.s===s&&f.t===t).sort((a,b)=>a.m-b.m);
-if(!items.length)say('No files here yet. Pick a module and add some.');
-$('list').replaceChildren(...items.map(f=>{const li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small');
-sp.textContent=f.name;sm.textContent='Module '+f.m;sp.append(sm);
-const get=document.createElement('button');get.textContent='Download';get.onclick=()=>save(f);
-const del=document.createElement('button');del.textContent='Delete';
-del.onclick=()=>{if(del.textContent==='Delete'){del.textContent='Confirm?';return}store('readwrite').delete(f.id).onsuccess=draw};
-li.append(sp,get,del);return li}))}}
-function save(f){const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=f.name;a.click()}
-$('file').onchange=e=>{if(!db)return say('This browser can’t save files.');
-const tx=db.transaction('f','readwrite');for(const x of e.target.files)tx.objectStore('f').add({s,t,m:+$('mod').value,name:x.name,blob:x});
-tx.oncomplete=draw;tx.onabort=()=>say('Couldn’t save. Storage may be full.');e.target.value=''};
-$('ren').onclick=()=>{$('rbox').hidden=false;$('rname').value=names[s]};
-$('rsave').onclick=()=>{names[s]=$('rname').value.trim()||names[s];try{localStorage.setItem('names',JSON.stringify(names))}catch(e){}$('rbox').hidden=true;draw()};
-draw();
-try{const o=indexedDB.open('hub',1);o.onupgradeneeded=()=>o.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});o.onsuccess=()=>{db=o.result;draw()};o.onerror=()=>say('This browser can’t save files.')}catch(e){say('This browser can’t save files.')}
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nirvana Root</title>
+  <style>
+    :root {
+      --bg: #070913;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-strong: rgba(255, 255, 255, 0.14);
+      --border: rgba(255, 255, 255, 0.18);
+      --text: #f4f6ff;
+      --muted: #a5b0d6;
+      --accent: #7c9cff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #1b2454, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 18px 16px 96px;
+    }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 14px 36px rgba(0,0,0,0.35);
+    }
+    header { padding: 18px; margin-bottom: 14px; }
+    .brand { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .subjects {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .subjects::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--glass-strong); border-color: var(--accent); }
+    .panel { padding: 16px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
+    .tab {
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--glass-strong); font-weight: 600; }
+    .module-card {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 10px;
+    }
+    .upload-box {
+      display: block;
+      text-align: center;
+      padding: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <main class="app">
+    <section class="glass header-card">
+      <header>
+        <div class="brand">Nirvana Root</div>
+        <div class="sub">Liquid Glass 3D Study Vault · Scroll to morph sphere → cube</div>
+      </header>
+    </section>
+
+    <nav class="subjects" id="subjectPills"></nav>
+
+    <section class="glass panel">
+      <h2 id="subjectTitle" style="margin:0;font-size:1.1rem;"></h2>
+      <div class="tabs" id="sectionTabs"></div>
+      <div id="sectionContent"></div>
+
+      <label class="upload-box">
+        Upload &amp; Save Documents (PDF, Slides, Notes)
+        <input id="docInput" type="file" multiple hidden />
+      </label>
+      <div id="fileList"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from "https://unpkg.com/three@0.169.0/build/three.module.js";
+
+    const SUBJECTS = [
+      {
+        name: "Introduction to AI and Applications",
+        modules: ["Module 1: Search & Agents", "Module 2: ML Foundations", "Module 3: LLMs & Ethics"],
+        qbank: ["Unit 1–2 PYQs", "Search Algorithms Set"],
+        slides: ["Lecture 01: AI Landscape", "Lecture 02: Neural Nets"]
+      },
+      {
+        name: "Python Programming",
+        modules: ["Module 1: Control & Functions", "Module 2: OOP & Modules", "Module 3: Data & File I/O"],
+        qbank: ["Output Prediction Drill", "Lab Viva Questions"],
+        slides: ["Deck 01: Data Structures", "Deck 02: Decorators"]
+      },
+      {
+        name: "Essentials of Information Technology",
+        modules: ["Module 1: Architecture & OS", "Module 2: Networks & Web", "Module 3: Cloud & Security"],
+        qbank: ["MCQ Bank: OSI & TCP/IP", "Short Notes Set"],
+        slides: ["Slides 01: Systems Overview", "Slides 02: Cyber Hygiene"]
+      },
+      {
+        name: "Calculus and Linear Algebra",
+        modules: ["Module 1: Limits & Series", "Module 2: Multivariable Calc", "Module 3: Eigenvalues & SVD"],
+        qbank: ["Problem Sheet A", "Matrices Practice"],
+        slides: ["Notes 01: Gradients", "Notes 02: Vector Spaces"]
+      },
+      {
+        name: "Applied Chemistry for SMART SYSTEMS",
+        modules: ["Module 1: Electrochemistry", "Module 2: Smart Polymers", "Module 3: Sensors & Energy"],
+        qbank: ["Numerical Bank", "Formula & Reaction Sheet"],
+        slides: ["Deck 01: Battery Materials", "Deck 02: Nanocoatings"]
+      }
+    ];
+
+    let activeSubject = 0;
+    let activeSection = "modules";
+
+    // IndexedDB setup
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open("nirvana_root_db", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("docs", { keyPath: "id" });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+
+    function saveDoc(record) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("docs", "readwrite");
+        tx.objectStore("docs").put(record);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function getDocs(subject, section) {
+      return new Promise((resolve) => {
+        const tx = db.transaction("docs", "readonly");
+        const req = tx.objectStore("docs").getAll();
+        req.onsuccess = () =>
+          resolve(req.result.filter(d => d.subject === subject && d.section === section));
+      });
+    }
+
+    function deleteDoc(id) {
+      return new Promise((resolve) => {
+        const tx = db.transaction("docs", "readwrite");
+        tx.objectStore("docs").delete(id);
+        tx.oncomplete = resolve;
+      });
+    }
+
+    const pillsEl = document.getElementById("subjectPills");
+    const titleEl = document.getElementById("subjectTitle");
+    const tabsEl = document.getElementById("sectionTabs");
+    const contentEl = document.getElementById("sectionContent");
+    const fileListEl = document.getElementById("fileList");
+    const docInput = document.getElementById("docInput");
+
+    async function render() {
+      const subj = SUBJECTS[activeSubject];
+      pillsEl.innerHTML = SUBJECTS.map((s, i) =>
+        `<button class="pill ${i === activeSubject ? "active" : ""}" data-i="${i}">${s.name}</button>`
+      ).join("");
+
+      titleEl.textContent = subj.name;
+      const sections = [
+        ["modules", "Modules"],
+        ["qbank", "Question Bank"],
+        ["slides", "Slides"]
+      ];
+      tabsEl.innerHTML = sections.map(([k, label]) =>
+        `<button class="tab ${k === activeSection ? "active" : ""}" data-sec="${k}">${label}</button>`
+      ).join("");
+
+      contentEl.innerHTML = subj[activeSection]
+        .map(item => `<div class="module-card">${item}</div>`)
+        .join("");
+
+      const docs = await getDocs(subj.name, activeSection);
+      fileListEl.innerHTML = docs.length
+        ? docs.map(d => `
+            <div class="file-row">
+              <span>${d.name}</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn" data-open="${d.id}">Open</button>
+                <button class="btn" data-del="${d.id}">Remove</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="sub" style="margin-bottom:8px;">No saved files in ${activeSection} yet.</div>`;
+
+      fileListEl.querySelectorAll("[data-open]").forEach(btn => {
+        btn.onclick = () => {
+          const doc = docs.find(x => x.id === btn.dataset.open);
+          if (!doc) return;
+          const url = URL.createObjectURL(doc.blob);
+          window.open(url, "_blank");
+        };
+      });
+      fileListEl.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = async () => {
+          await deleteDoc(btn.dataset.del);
+          render();
+        };
+      });
+    }
+
+    pillsEl.onclick = e => {
+      const btn = e.target.closest("[data-i]");
+      if (!btn) return;
+      activeSubject = Number(btn.dataset.i);
+      render();
+    };
+    tabsEl.onclick = e => {
+      const btn = e.target.closest("[data-sec]");
+      if (!btn) return;
+      activeSection = btn.dataset.sec;
+      render();
+    };
+    docInput.onchange = async () => {
+      const subj = SUBJECTS[activeSubject];
+      for (const file of docInput.files) {
+        await saveDoc({
+          id: crypto.randomUUID(),
+          subject: subj.name,
+          section: activeSection,
+          name: file.name,
+          blob: file
+        });
+      }
+      docInput.value = "";
+      render();
+    };
+
+    render();
+
+    // Three.js sphere -> cube morph
+    const canvas = document.getElementById("bg-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 4.2;
+
+    const count = window.innerWidth < 600 ? 1000 : 1800;
+    const spherePos = new Float32Array(count * 3);
+    const cubePos = new Float32Array(count * 3);
+    const currentPos = new Float32Array(count * 3);
+
+    for (let i = 0; i < count; i++) {
+      const u = Math.random(), v = Math.random();
+      const theta = u * 2 * Math.PI;
+      const phi = Math.acos(2 * v - 1);
+      const r = 1.45;
+      spherePos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      spherePos[i * 3 + 1] = r * Math.cos(phi);
+      spherePos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+      const side = 2.2;
+      cubePos[i * 3] = (Math.random() - 0.5) * side;
+      cubePos[i * 3 + 1] = (Math.random() - 0.5) * side;
+      cubePos[i * 3 + 2] = (Math.random() - 0.5) * side;
+      currentPos.set(spherePos.slice(i * 3, i * 3 + 3), i * 3);
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(currentPos, 3));
+    const mat = new THREE.PointsMaterial({ color: 0x9ab4ff, size: 0.032, transparent: true, opacity: 0.85 });
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
+
+    function resize() {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    let scrollT = 0;
+    window.addEventListener("scroll", () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollT = Math.min(1, window.scrollY / max);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const pos = geo.attributes.position.array;
+      for (let i = 0; i < pos.length; i++) {
+        const target = spherePos[i] + (cubePos[i] - spherePos[i]) * scrollT;
+        pos[i] += (target - pos[i]) * 0.06;
+      }
+      geo.attributes.position.needsUpdate = true;
+      points.rotation.y += 0.003;
+      points.rotation.x += 0.0012;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
