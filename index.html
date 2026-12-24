@@ -1,217 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nirvanaroot — CSE Study Hub</title>
-  <style>
-    :root {
-      --glass-bg: rgba(255, 255, 255, 0.085);
-      --glass-border: rgba(255, 255, 255, 0.22);
-      --text-main: #f7f8fc;
-      --text-muted: rgba(235, 238, 250, 0.78);
-      --accent: #38e8d8;
-      --accent-soft: rgba(56, 232, 216, 0.18);
-      --accent-border: rgba(56, 232, 216, 0.42);
-      --gold: #f3d28d;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-
-    body {
-      min-height: 100vh;
-      color: var(--text-main);
-      background:
-        radial-gradient(circle at 18% 12%, rgba(92, 61, 214, 0.26), transparent 46%),
-        radial-gradient(circle at 86% 82%, rgba(12, 148, 136, 0.22), transparent 48%),
-        linear-gradient(160deg, #060811 0%, #0b0e1d 52%, #070a14 100%);
-      overflow-x: hidden;
-      position: relative;
-      padding: 20px;
-    }
-
-    .blob { position: fixed; border-radius: 50%; filter: blur(95px); z-index: -1; opacity: 0.72; animation: float 12s ease-in-out infinite alternate; }
-    .blob-1 { width: 340px; height: 340px; background: radial-gradient(circle, #4f46e5 0%, #312e81 75%); top: -90px; left: -80px; }
-    .blob-2 { width: 320px; height: 320px; background: radial-gradient(circle, #0d9488 0%, #064e3b 75%); bottom: -80px; right: -70px; animation-delay: 2.5s; }
-    .blob-3 { width: 260px; height: 260px; background: radial-gradient(circle, #9d174d 0%, #4c0519 78%); top: 38%; left: 54%; transform: translate(-50%, -50%); animation-delay: 5s; }
-
-    @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(28px, -26px) scale(1.12); } }
-
-    .glass { background: var(--glass-bg); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); border: 1px solid var(--glass-border); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
-    .container { max-width: 980px; margin: 0 auto; }
-
-    nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; border-radius: 22px; margin-bottom: 36px; }
-    .logo { font-size: 1.32rem; font-weight: 700; letter-spacing: -0.4px; }
-    .logo span { color: var(--accent); }
-    .nav-btn { text-decoration: none; color: var(--text-main); font-size: 0.9rem; font-weight: 500; padding: 8px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24); }
-
-    .hero { text-align: center; padding: 48px 24px; border-radius: 30px; margin-bottom: 32px; background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05)); }
-    .hero h1 { font-size: clamp(1.95rem, 5.5vw, 3.05rem); line-height: 1.15; margin-bottom: 14px; background: linear-gradient(180deg, #ffffff 0%, #dbe4ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: var(--text-muted); font-size: 1rem; max-width: 540px; margin: 0 auto 24px; }
-    .cta { display: inline-block; padding: 12px 26px; border-radius: 16px; background: linear-gradient(135deg, rgba(56, 232, 216, 0.26), rgba(99, 102, 241, 0.28)); color: #fff; text-decoration: none; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.36); }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 40px; }
-    .card { padding: 22px; border-radius: 24px; cursor: pointer; text-align: left; color: inherit; width: 100%; display: flex; flex-direction: column; justify-content: space-between; }
-    .tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 4px 11px; border-radius: 99px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--gold); margin-bottom: 12px; width: fit-content; }
-    .card h3 { margin-bottom: 8px; font-size: 1.12rem; line-height: 1.3; }
-    .card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px; }
-    .open-hint { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
-
-    .modal-overlay { position: fixed; inset: 0; background: rgba(3, 5, 12, 0.76); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-    .modal-overlay.open { opacity: 1; pointer-events: auto; }
-    .modal { width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto; border-radius: 28px; padding: 24px; background: linear-gradient(160deg, rgba(16, 20, 38, 0.9), rgba(9, 13, 27, 0.94)); border: 1px solid rgba(255, 255, 255, 0.24); }
-    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
-    .modal-header h2 { font-size: 1.35rem; margin-top: 6px; }
-    .close-btn { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.25rem; cursor: pointer; }
-
-    .sub-box { background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
-    .sub-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
-    .sub-top h4 { color: var(--accent); font-size: 1rem; }
-    .upload-label { display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 7px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: #fff; cursor: pointer; }
-    .upload-input { display: none; }
-    .sub-desc { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 10px; line-height: 1.45; }
-
-    .file-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .file-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(4, 7, 16, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.85rem; }
-    .file-actions { display: flex; gap: 6px; }
-    .mini-btn { border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.11); color: #fff; padding: 5px 9px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; text-decoration: none; }
-    .mini-btn.del { border-color: rgba(251, 113, 133, 0.5); background: rgba(225, 29, 72, 0.22); }
-    .empty-msg { font-size: 0.82rem; color: rgba(255, 255, 255, 0.55); font-style: italic; }
-    .storage-note { margin-top: 10px; font-size: 0.78rem; color: rgba(255, 255, 255, 0.65); text-align: center; }
-    footer { text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 16px 0; }
-  </style>
-</head>
-<body>
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="blob blob-3"></div>
-
-  <div class="container">
-    <nav class="glass">
-      <div class="logo">Nirvana<span>root</span></div>
-      <a href="#subjects" class="nav-btn">Subjects</a>
-    </nav>
-
-    <section class="hero glass">
-      <h1>Build strong fundamentals.<br/>Grow real skills.</h1>
-      <p>Organize notes, PDFs, important questions, and lab files for all your CSE subjects in one Liquid Glass hub.</p>
-      <a href="#subjects" class="cta">Explore Subjects</a>
-    </section>
-
-    <section id="subjects" class="grid">
-      <button type="button" class="card glass" onclick="openSubject('eit')">
-        <div><span class="tag">Core IT</span><h3>Essentials of Information Technology</h3><p>Number systems, digital logic, memory organization, and computer fundamentals.</p></div>
-        <span class="open-hint">Open sub-sections &amp; upload →</span>
-      </button>
-      <button type="button" class="card glass" onclick="openSubject('calc')">
-        <div><span class="tag">Mathematics</span><h3>Calculus and Linear Algebra: CSE Stream</h3><p>Matrices, eigenvalues, differential calculus, and series with solved problems.</p></div>
-        <span class="open-hint">Open sub-sections &amp; upload →</span>
-      </button>
-      <button type="button" class="card glass" onclick="openSubject('chem')">
-        <div><span class="tag">Science</span><h3>Applied Chemistry for Smart Systems</h3><p>Organic semiconductors, memory devices, sensors, and smart materials.</p></div>
-        <span class="open-hint">Open sub-sections &amp; upload →</span>
-      </button>
-      <button type="button" class="card glass" onclick="openSubject('python')">
-        <div><span class="tag">Programming</span><h3>Python Programming</h3><p>Loops, strings, dictionaries, functions, and practical lab programs.</p></div>
-        <span class="open-hint">Open sub-sections &amp; upload →</span>
-      </button>
-      <button type="button" class="card glass" onclick="openSubject('ai')">
-        <div><span class="tag">Future Tech</span><h3>Introduction to AI and Applications</h3><p>Intelligent agents, machine learning basics, AI ethics, and AIoT applications.</p></div>
-        <span class="open-hint">Open sub-sections &amp; upload →</span>
-      </button>
-    </section>
-
-    <footer>© 2026 Nirvanaroot • Built with AI &amp; GitHub</footer>
-  </div>
-
-  <div class="modal-overlay" id="subjectModal" onclick="handleOverlayClick(event)">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header">
-        <div><span class="tag" id="modalTag">Subject</span><h2 id="modalTitle">Title</h2></div>
-        <button type="button" class="close-btn" onclick="closeModal()" aria-label="Close">×</button>
-      </div>
-      <div id="modalBody"></div>
-      <p class="storage-note">Uploaded files are saved locally in your browser (best for small PDFs/images/notes under ~2 MB per file).</p>
-    </div>
-  </div>
-
-  <script>
-    const subjectsData = {
-      eit: { tag: "Core IT", title: "Essentials of Information Technology", subs: [
-        { id: "notes", name: "Module Notes", desc: "Upload PDFs or notes on number systems, logic gates, and memory." },
-        { id: "imp", name: "Important Questions", desc: "Upload internal exam question banks and solved answers." },
-        { id: "ref", name: "Slides & Reference", desc: "Upload lecture PPTs, diagrams, or handwritten photos." }
-      ]},
-      calc: { tag: "Mathematics", title: "Calculus and Linear Algebra: CSE Stream", subs: [
-        { id: "notes", name: "Module Notes", desc: "Upload lecture notes on calculus, matrices, and linear algebra." },
-        { id: "solved", name: "Solved Problems", desc: "Upload worked examples, formula sheets, and assignments." },
-        { id: "pyq", name: "Question Papers", desc: "Upload previous year papers and model question papers." }
-      ]},
-      chem: { tag: "Science", title: "Applied Chemistry for Smart Systems", subs: [
-        { id: "notes", name: "Module Notes", desc: "Upload notes on organic semiconductors, memory devices, and smart materials." },
-        { id: "lab", name: "Lab Manual & Records", desc: "Upload experiment procedures, observations, and lab sheets." },
-        { id: "imp", name: "Important Questions", desc: "Upload exam-priority questions and short revision guides." }
-      ]},
-      python: { tag: "Programming", title: "Python Programming", subs: [
-        { id: "notes", name: "Module Notes", desc: "Upload Python notes covering loops, strings, dictionaries, and functions." },
-        { id: "lab", name: "Lab Programs", desc: "Upload .py files, PDFs, or screenshots of practical programs." },
-        { id: "imp", name: "Practice & Viva", desc: "Upload viva questions, assignments, and mini-project docs." }
-      ]},
-      ai: { tag: "Future Tech", title: "Introduction to AI and Applications", subs: [
-        { id: "notes", name: "Module Notes", desc: "Upload notes on intelligent agents, ML, Trusted AI, and AIoT." },
-        { id: "imp", name: "Important Questions", desc: "Upload internal exam answers and case-study summaries." },
-        { id: "ref", name: "Slides & Projects", desc: "Upload presentations, research PDFs, or project reports." }
-      ]}
-    };
-
-    const STORAGE_KEY = "nirvanaroot_uploads_v1";
-    let currentSubjectKey = null;
-    const loadStore = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } };
-    const saveStore = (s) => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); return true; } catch { alert("Storage full on this browser."); return false; } };
-    const formatSize = (b) => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(2) + " MB";
-
-    const modalOverlay = document.getElementById("subjectModal");
-    function openSubject(key) {
-      currentSubjectKey = key;
-      const subject = subjectsData[key];
-      if (!subject) return;
-      document.getElementById("modalTag").textContent = subject.tag;
-      document.getElementById("modalTitle").textContent = subject.title;
-      renderSubSections(key);
-      modalOverlay.classList.add("open");
-      document.body.style.overflow = "hidden";
-    }
-
-    function renderSubSections(key) {
-      const store = loadStore();
-      document.getElementById("modalBody").innerHTML = subjectsData[key].subs.map((sub) => {
-        const bucketKey = `${key}_${sub.id}`;
-        const files = store[bucketKey] || [];
-        const inputId = `file-${bucketKey}`;
-        const filesHtml = files.length
-          ? files.map((f, idx) => `<div class="file-item"><div><div class="file-name">${f.name}</div><div class="file-meta">${f.size} • ${f.date}</div></div><div class="file-actions"><a class="mini-btn" href="${f.dataUrl}" download="${f.name}">Open</a><button type="button" class="mini-btn del" onclick="deleteFile('${bucketKey}', ${idx})">Delete</button></div></div>`).join("")
-          : `<div class="empty-msg">No documents uploaded yet.</div>`;
-        return `<div class="sub-box"><div class="sub-top"><h4>${sub.name}</h4><label class="upload-label" for="${inputId}">+ Upload Document</label><input type="file" id="${inputId}" class="upload-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.py,.png,.jpg,.jpeg" onchange="handleFileUpload(event, '${bucketKey}')" /></div><p class="sub-desc">${sub.desc}</p><div class="file-list">${filesHtml}</div></div>`;
-      }).join("");
-    }
-
-    function handleFileUpload(event, bucketKey) {
-      const file = event.target.files[0];
-      if (!file) return;
-      if (file.size > 2.5 * 1024 * 1024) { alert("Choose a file under 2.5 MB."); event.target.value = ""; return; }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const store = loadStore();
-        (store[bucketKey] = store[bucketKey] || []).push({ name: file.name, size: formatSize(file.size), date: new Date().toLocaleDateString(), dataUrl: e.target.result });
-        if (saveStore(store)) renderSubSections(currentSubjectKey);
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function deleteFile(bucketKey, idx) { const store = loadStore(); if (!store[bucketKey]) return; store[bucketKey].splice(idx, 1); saveStore(store); renderSubSections(currentSubjectKey); }
-    function closeModal() { modalOverlay.classList.remove("open"); document.body.style.overflow = ""; }
-    function handleOverlayClick(e) { if (e.target === modalOverlay) closeModal(); }
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-  </script>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>nirvana-root</title>
+<style>
+:root{color-scheme:light;--bg:#f5f6fb;--card:#fff;--ink:#1c2033;--mute:#666d85;--line:#dfe2ee;--acc:#4453d6;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12141d;--card:#1c1f2c;--ink:#eceef8;--mute:#9ca3bd;--line:#31364a;--acc:#96a1ff;--on:#12141d}}
+body{margin:0;color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh;background:radial-gradient(circle at 10% 10%,#8b7bff88,transparent 45%),radial-gradient(circle at 90% 35%,#38d6c988,transparent 45%),radial-gradient(circle at 30% 90%,#ff8fc788,transparent 45%),var(--bg) fixed}
+main{max-width:44rem;margin:1rem auto;width:calc(100% - 1.5rem);box-sizing:border-box;padding:1rem;border-radius:1.6rem}
+h1{margin:.3rem 0 0}p{color:var(--mute);margin:.3rem 0 1rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+button,select,.add{font:inherit;color:var(--ink);border-radius:2rem;padding:.45rem .75rem;cursor:pointer;border:1px solid var(--line)}
+ul{list-style:none;padding:0}
+li{display:flex;gap:.5rem;align-items:center;border-radius:1rem;padding:.6rem;margin:.4rem 0}
+li span{flex:1;overflow-wrap:anywhere}small{display:block;color:var(--mute)}
+input[type=file]{display:none}
+main,li,button,select{background:color-mix(in srgb,var(--card) 50%,transparent);border:1px solid color-mix(in srgb,#fff 45%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 6px 24px #0002,inset 0 1px 0 #fff5}
+[aria-pressed=true],.add{background:var(--acc);color:var(--on)}
+</style></head><body><main>
+<h1>nirvana-root</h1><p>Your files are saved only in this browser on this device. Keep the originals too.</p>
+<nav id="subs"></nav><button id="ren">Rename subject</button>
+<span id="rbox" hidden><input id="rname" aria-label="Subject name"> <button id="rsave">Save</button></span>
+<nav id="types"></nav>
+<nav><select id="mod" aria-label="Module"></select><label class="add">+ Add files<input id="file" type="file" multiple></label></nav>
+<p id="msg" role="status"></p><ul id="list"></ul>
+</main><script>
+const $=id=>document.getElementById(id),TYPES=['Notes','Question bank','Slides'];
+let names=[1,2,3,4,5].map(n=>'Subject '+n),s=0,t=0,db;
+try{const v=JSON.parse(localStorage.getItem('names'));if(v&&v.length===5)names=v}catch(e){}
+for(let i=1;i<=6;i++)$('mod').add(new Option('Module '+i,i));
+const say=m=>$('msg').textContent=m;
+const store=m=>db.transaction('f',m).objectStore('f');
+function tabs(el,arr,cur,pick){el.replaceChildren(...arr.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{pick(i);draw()};return b}))}
+function draw(){
+tabs($('subs'),names,s,i=>{s=i;$('rbox').hidden=true});tabs($('types'),TYPES,t,i=>t=i);say('');
+if(!db){$('list').replaceChildren();return}
+const r=store('readonly').getAll();
+r.onsuccess=()=>{const items=r.result.filter(f=>f.s===s&&f.t===t).sort((a,b)=>a.m-b.m);
+if(!items.length)say('No files here yet. Pick a module and add some.');
+$('list').replaceChildren(...items.map(f=>{const li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small');
+sp.textContent=f.name;sm.textContent='Module '+f.m;sp.append(sm);
+const get=document.createElement('button');get.textContent='Download';get.onclick=()=>save(f);
+const del=document.createElement('button');del.textContent='Delete';
+del.onclick=()=>{if(del.textContent==='Delete'){del.textContent='Confirm?';return}store('readwrite').delete(f.id).onsuccess=draw};
+li.append(sp,get,del);return li}))}}
+function save(f){const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=f.name;a.click()}
+$('file').onchange=e=>{if(!db)return say('This browser can’t save files.');
+const tx=db.transaction('f','readwrite');for(const x of e.target.files)tx.objectStore('f').add({s,t,m:+$('mod').value,name:x.name,blob:x});
+tx.oncomplete=draw;tx.onabort=()=>say('Couldn’t save. Storage may be full.');e.target.value=''};
+$('ren').onclick=()=>{$('rbox').hidden=false;$('rname').value=names[s]};
+$('rsave').onclick=()=>{names[s]=$('rname').value.trim()||names[s];try{localStorage.setItem('names',JSON.stringify(names))}catch(e){}$('rbox').hidden=true;draw()};
+draw();
+try{const o=indexedDB.open('hub',1);o.onupgradeneeded=()=>o.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});o.onsuccess=()=>{db=o.result;draw()};o.onerror=()=>say('This browser can’t save files.')}catch(e){say('This browser can’t save files.')}
+</script></body></html>
