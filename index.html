@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nirvana Root — 3D Liquid Glass Study Vault</title>
+  <title>Nirvana Root — Local 3D Liquid Glass Study Vault</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
@@ -37,6 +37,7 @@
       min-height: 100dvh;
       overflow-x: hidden;
     }
+
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -87,24 +88,16 @@
       border-color: rgba(124, 156, 255, 0.65);
       color: #ffffff;
     }
-
-    /* Subtle pulse for syncing indicator */
-    @keyframes softPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.55; transform: scale(0.92); }
-    }
-    .pulse-dot {
-      animation: softPulse 1.4s ease-in-out infinite;
-    }
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-500/40 selection:text-white">
   <!-- Full-bleed 3D Particle Canvas -->
   <canvas id="bg-canvas"></canvas>
 
-  <!-- Custom Toast Notification (replaces alert/confirm) -->
+  <!-- Custom Toast Notification (replaces alert) -->
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md pointer-events-none flex flex-col gap-2"></div>
-  <!-- Custom Confirm Modal -->
+
+  <!-- Custom Glass Confirm Modal (replaces confirm) -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
     <div class="glass-strong rounded-3xl p-6 w-full max-w-sm">
       <div class="flex items-center gap-3 mb-3">
@@ -113,136 +106,77 @@
         </div>
         <h3 class="text-lg font-semibold text-white">Delete Document?</h3>
       </div>
-      <p id="confirm-text" class="text-sm text-indigo-100/80 mb-5">This file will be permanently removed from your cloud vault.</p>
+      <p id="confirm-text" class="text-sm text-indigo-100/80 mb-5">This file will be permanently removed from your device.</p>
       <div class="flex gap-3">
         <button id="confirm-cancel" class="flex-1 py-2.5 px-4 rounded-2xl glass text-sm font-medium text-indigo-100 hover:bg-white/10 active:scale-95 transition">Cancel</button>
         <button id="confirm-ok" class="flex-1 py-2.5 px-4 rounded-2xl bg-rose-500/80 hover:bg-rose-500 border border-rose-400/50 text-sm font-semibold text-white active:scale-95 transition">Delete</button>
       </div>
     </div>
   </div>
-  <!-- AUTHENTICATION SCREEN -->
-  <section id="auth-screen" class="relative z-10 min-h-dvh flex items-center justify-center px-4 py-10">
-    <div class="glass-strong rounded-[28px] p-6 sm:p-8 w-full max-w-md">
-      <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-400/30 to-purple-500/30 border border-white/25 mb-3 shadow-lg shadow-indigo-900/40">
-          <i class="ph-fill ph-sparkle text-3xl text-indigo-200"></i>
-        </div>
-        <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-100 to-purple-200 bg-clip-text text-transparent">
-          Nirvana Root
-        </h1>
-        <p class="text-xs sm:text-sm text-indigo-200/75 mt-1.5">
-          Your personal 3D Liquid Glass study vault with cloud sync
-        </p>
-      </div>
-      <!-- Auth Mode Toggle -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/25 border border-white/10 mb-5">
-        <button id="auth-tab-login" class="py-2 rounded-xl text-sm font-semibold transition tab-active">Sign In</button>
-        <button id="auth-tab-signup" class="py-2 rounded-xl text-sm font-medium text-indigo-200/75 transition">Create Account</button>
-      </div>
 
-      <!-- Email / Password Form -->
-      <form id="auth-form" class="space-y-3.5">
-        <div id="name-field" class="hidden">
-          <label class="block text-xs font-medium text-indigo-200/80 mb-1.5">Full Name</label>
-          <div class="relative">
-            <i class="ph ph-user absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-200/60"></i>
-            <input id="auth-name" type="text" placeholder="Your name"
-              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder:text-indigo-200/40 focus:outline-none focus:border-indigo-400/70 transition" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-indigo-200/80 mb-1.5">Email Address</label>
-          <div class="relative">
-            <i class="ph ph-envelope-simple absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-200/60"></i>
-            <input id="auth-email" type="email" required placeholder="student@university.edu"
-              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder:text-indigo-200/40 focus:outline-none focus:border-indigo-400/70 transition" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-indigo-200/80 mb-1.5">Password</label>
-          <div class="relative">
-            <i class="ph ph-lock-key absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-200/60"></i>
-            <input id="auth-password" type="password" required minlength="6" placeholder="••••••••"
-              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder:text-indigo-200/40 focus:outline-none focus:border-indigo-400/70 transition" />
-          </div>
-        </div>
-
-        <button id="auth-submit" type="submit"
-          class="w-full py-3.5 mt-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 border border-white/25 font-semibold text-sm text-white shadow-lg shadow-indigo-900/50 active:scale-[0.98] transition flex items-center justify-center gap-2">
-          <span>Sign In to Vault</span>
-          <i class="ph ph-arrow-right"></i>
-        </button>
-      </form>
-
-      <div class="flex items-center gap-3 my-4">
-        <div class="h-px flex-1 bg-white/15"></div>
-        <span class="text-[11px] uppercase tracking-wider text-indigo-200/50">or continue with</span>
-        <div class="h-px flex-1 bg-white/15"></div>
-      </div>
-      <!-- Google Sign-In -->
-      <button id="google-signin-btn" type="button"
-        class="w-full py-3 rounded-2xl glass hover:bg-white/10 border border-white/20 text-sm font-medium text-white flex items-center justify-center gap-2.5 active:scale-[0.98] transition">
-        <i class="ph-bold ph-google-logo text-lg text-indigo-200"></i>
-        <span>Sign in with Google</span>
-      </button>
-
-      <!-- Quick Guest Demo Button for Instant Preview -->
-      <button id="guest-signin-btn" type="button"
-        class="w-full py-2.5 mt-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-indigo-200/80 flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
-        <i class="ph ph-magic-wand"></i>
-        <span>Continue with Instant Cloud Session</span>
-      </button>
-
-      <p class="text-[11px] text-center text-indigo-200/50 mt-4 leading-relaxed">
-        Each account has a private, isolated study vault synced across devices via Firebase.
-      </p>
-    </div>
-  </section>
-
-  <!-- MAIN APP -->
-  <main id="app-screen" class="relative z-10 hidden max-w-2xl mx-auto px-4 pt-4 pb-28">
-    <!-- Top User Profile & Sync Header -->
-    <header class="glass rounded-3xl p-4 mb-4">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="user-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-400/40 to-purple-500/40 border border-white/25 flex items-center justify-center font-bold text-sm text-white shrink-0">
-            NR
-          </div>
+  <!-- Liquid Glass In-App Document Viewer Modal (Open Anytime) -->
+  <div id="viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md">
+    <div class="glass-strong rounded-3xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden border border-white/25">
+      <!-- Viewer Header -->
+      <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-white/15 bg-white/[0.04] shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i id="viewer-icon" class="ph-fill ph-file-text text-2xl text-indigo-200 shrink-0"></i>
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">Nirvana Root</h1>
-              <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span>Synced</span>
-              </span>
-            </div>
-            <p id="user-email-display" class="text-xs text-indigo-200/70 truncate">Loading profile...</p>
+            <h3 id="viewer-title" class="text-sm font-semibold text-white truncate">Document</h3>
+            <p id="viewer-meta" class="text-[11px] text-indigo-200/70 truncate"></p>
           </div>
         </div>
-        <button id="signout-btn" title="Sign Out"
-          class="px-3 py-2 rounded-2xl glass hover:bg-white/15 border border-white/15 text-xs font-medium text-indigo-100 flex items-center gap-1.5 active:scale-95 transition shrink-0">
-          <i class="ph ph-sign-out text-base"></i>
-          <span class="hidden sm:inline">Sign Out</span>
+        <button id="viewer-close" aria-label="Close viewer" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white active:scale-95 transition shrink-0">
+          <i class="ph ph-x text-lg"></i>
         </button>
+      </div>
+
+      <!-- Viewer Body -->
+      <div id="viewer-body" class="flex-1 overflow-auto p-3 sm:p-4 flex flex-col items-center justify-center min-h-[260px] bg-black/25">
+        <!-- Populated dynamically for PDF, Image, Text, or PPT/DOC fallback -->
+      </div>
+
+      <!-- Viewer Footer Actions -->
+      <div class="flex flex-wrap items-center justify-end gap-2 px-4 py-3 border-t border-white/15 bg-white/[0.04] shrink-0">
+        <a id="viewer-open-tab" href="#" target="_blank" rel="noopener noreferrer"
+          class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl glass hover:bg-white/15 text-xs font-semibold text-indigo-100 flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <i class="ph ph-arrow-square-out text-base"></i>
+          <span>Open in New Tab</span>
+        </a>
+        <a id="viewer-download" href="#" download
+          class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-indigo-500/35 hover:bg-indigo-500/50 border border-indigo-400/50 text-xs font-semibold text-white flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <i class="ph ph-download-simple text-base"></i>
+          <span>Download Copy</span>
+        </a>
+      </div>
+    </div>
+  </div>
+          <div class="min-w-0">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white truncate">Nirvana Root</h1>
+            <p class="text-xs sm:text-sm text-indigo-200/75 truncate">Local Device Study Vault · Saved via IndexedDB</p>
+          </div>
+        </div>
+        <div id="storage-pill" class="px-3 py-1.5 rounded-2xl bg-white/5 border border-white/15 text-[11px] font-medium text-indigo-100 shrink-0 text-right">
+          0 files
+        </div>
       </div>
     </header>
 
-    <!-- Scroll Morph Hint -->
-    <div class="flex items-center justify-between px-1 mb-3">
-      <span class="text-xs font-medium text-indigo-200/75 uppercase tracking-wider">Subjects (5)</span>
+    <!-- Subjects Rail Header -->
+    <div class="flex items-center justify-between px-1 mb-2.5">
+      <span class="text-xs font-semibold text-indigo-200/75 uppercase tracking-wider">Subjects (5)</span>
       <span class="text-[11px] text-indigo-200/60 flex items-center gap-1">
-        <i class="ph ph-arrows-down-up"></i> Scroll to morph 3D sphere → cube
+        <i class="ph ph-arrows-down-up"></i> Scroll to morph sphere → cube
       </span>
     </div>
-    <!-- Horizontal Swipeable Subject Pill Rail -->
+
+    <!-- Horizontal Swipeable Glass Pill Rail -->
     <nav id="subject-rail" class="subject-rail flex gap-2.5 overflow-x-auto pb-3 mb-4 snap-x snap-mandatory"></nav>
 
     <!-- Active Subject Card -->
     <section class="glass rounded-[28px] p-4 sm:p-5 mb-6">
       <div class="flex items-start justify-between gap-3 mb-4">
-        <div>
+        <div class="min-w-0">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/80">Active Subject</span>
           <h2 id="active-subject-title" class="text-lg sm:text-xl font-bold text-white leading-snug mt-0.5"></h2>
         </div>
@@ -251,71 +185,43 @@
         </div>
       </div>
 
-      <!-- 3 Section Tabs: Modules / Question Bank / Slides -->
-      <div id="section-tabs" class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-black/25 border border-white/10 mb-5">
+      <!-- 3 Tabs: Modules / Question Bank / Slides -->
+      <div id="section-tabs" class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-black/25 border border-white/10 mb-4">
         <button data-section="modules" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent transition flex items-center justify-center gap-1.5 tab-active">
           <i class="ph ph-books"></i><span>Modules</span>
         </button>
         <button data-section="qbank" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-indigo-200/75 transition flex items-center justify-center gap-1.5">
-          <i class="ph ph-exam"></i><span>Q-Bank</span>
+          <i class="ph ph-exam"></i><span>Question Bank</span>
         </button>
         <button data-section="slides" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-indigo-200/75 transition flex items-center justify-center gap-1.5">
           <i class="ph ph-presentation-chart"></i><span>Slides</span>
         </button>
       </div>
 
-      <!-- Sub-items hint -->
-      <div id="section-hint" class="text-xs text-indigo-200/70 mb-3 px-1 flex items-center justify-between"></div>
+      <!-- Section Hint -->
+      <div id="section-hint" class="text-xs text-indigo-200/70 mb-3 px-1 flex items-center justify-between gap-2"></div>
 
-      <!-- Slots List (5 modules OR Q1-Q5 OR slide 1-5) -->
+      <!-- 5 Slots Container -->
       <div id="slots-container" class="space-y-3.5"></div>
     </section>
-    <!-- Extra Scroll Space to showcase the full 3D sphere -> cube morph -->
+
+    <!-- Bottom Scroll Info Card (gives scroll room for sphere -> cube morph) -->
     <section class="glass rounded-3xl p-5 text-center mb-10">
       <div class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 mb-2">
-        <i class="ph ph-cloud-check text-xl"></i>
+        <i class="ph ph-hard-drive text-xl"></i>
       </div>
-      <h3 class="text-sm font-semibold text-white">End-to-End Personal Cloud Vault</h3>
+      <h3 class="text-sm font-semibold text-white">Stored Privately on This Device</h3>
       <p class="text-xs text-indigo-200/70 mt-1 max-w-md mx-auto leading-relaxed">
-        Every upload in <span class="text-white font-medium">module1–5</span>, <span class="text-white font-medium">Q1–Q5</span>, and <span class="text-white font-medium">slide 1–5</span> is scoped directly to your account ID so your notes stay synced wherever you sign in.
+        Every upload inside <span class="text-white font-medium">module1–module5</span>, <span class="text-white font-medium">Q1–Q5</span>, and <span class="text-white font-medium">slide 1–slide 5</span> persists offline in your browser's IndexedDB storage across refreshes.
       </p>
     </section>
   </main>
 
-  <!-- Firebase + App Logic -->
   <script type="module">
     import * as THREE from "https://unpkg.com/three@0.169.0/build/three.module.js";
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      updateProfile,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInAnonymously,
-      signInWithCustomToken,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      deleteDoc,
-      doc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import {
-      getStorage,
-      ref as storageRef,
-      uploadBytes,
-      getDownloadURL,
-      deleteObject
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
     // =========================================================================
-    // 1. EXACT DATA STRUCTURE: 5 SUBJECTS x 3 SECTIONS x 5 SLOTS
+    // 1. SUBJECTS & SLOTS CONFIGURATION
     // =========================================================================
     const SUBJECTS = [
       { id: "ai", name: "Introduction to AI and Applications", short: "Intro to AI" },
@@ -329,613 +235,73 @@
       modules: {
         label: "Modules",
         slots: ["module1", "module2", "module3", "module4", "module5"],
-        accept: ".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg",
-        hint: "Upload PDF, DOC, PPT, or images for each module."
+        accept: ".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg",
+        hint: "Upload notes, PDFs, DOCs, or images for each module."
       },
       qbank: {
         label: "Question Bank",
         slots: ["Q1", "Q2", "Q3", "Q4", "Q5"],
-        accept: ".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg",
-        hint: "Save PYQs, question sets, and answer keys per slot."
+        accept: ".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg",
+        hint: "Save PYQs, practice sets, and solutions per slot."
       },
       slides: {
-        label: "Slides (PPT)",
+        label: "Slides",
         slots: ["slide 1", "slide 2", "slide 3", "slide 4", "slide 5"],
-        accept: ".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        hint: "PPT / PPTX lecture slide decks highlighted for quick access."
+        accept: ".ppt,.pptx,.pdf,.doc,.docx,.png,.jpg,.jpeg,.txt,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf",
+        hint: "Tailored for PowerPoint (.ppt, .pptx), PDF, DOC, images, or notes."
       }
     };
 
     // =========================================================================
-    // 2. UI STATE & HELPERS
+    // 2. INDEXEDDB LOCAL STORAGE LAYER (ArrayBuffer for mobile reliability)
     // =========================================================================
-    let currentUser = null;
-    let activeSubjectId = SUBJECTS[0].id;
-    let activeSectionKey = "modules";
-    let allUserDocs = []; // Synced from Firestore
-    let unsubscribeDocs = null;
-    let authMode = "login"; // 'login' | 'signup'
+    const DB_NAME = "nirvana_root_local_vault";
+    const DB_VERSION = 1;
+    const STORE_NAME = "documents";
 
-    const authScreen = document.getElementById("auth-screen");
-    const appScreen = document.getElementById("app-screen");
-    const syncBadge = document.getElementById("sync-badge");
-    const userAvatar = document.getElementById("user-avatar");
-    const userEmailDisplay = document.getElementById("user-email-display");
-    const subjectRail = document.getElementById("subject-rail");
-    const activeSubjectTitle = document.getElementById("active-subject-title");
-    const subjectFileCount = document.getElementById("subject-file-count");
-    const sectionTabs = document.getElementById("section-tabs");
-    const sectionHint = document.getElementById("section-hint");
-    const slotsContainer = document.getElementById("slots-container");
+    let dbInstance = null;
 
-    function showToast(message, type = "info") {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      const colors = {
-        info: "border-indigo-400/40 text-indigo-100",
-        success: "border-emerald-400/40 text-emerald-100",
-        error: "border-rose-400/40 text-rose-100"
-      };
-      const icons = {
-        info: "ph-info",
-        success: "ph-check-circle",
-        error: "ph-warning-circle"
-      };
-      toast.className = `glass-strong rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-2.5 border ${colors[type] || colors.info} pointer-events-auto transition-all duration-300`;
-      toast.innerHTML = `<i class="ph ${icons[type] || icons.info} text-lg shrink-0"></i><span>${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        toast.style.transform = "translateY(-8px)";
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
-    function setSyncState(state) {
-      const states = {
-        synced: { text: "Synced", cls: "bg-emerald-500/15 border-emerald-400/30 text-emerald-200", dot: "bg-emerald-400" },
-        uploading: { text: "Uploading...", cls: "bg-amber-500/15 border-amber-400/30 text-amber-200", dot: "bg-amber-400 pulse-dot" },
-        saving: { text: "Saving...", cls: "bg-indigo-500/20 border-indigo-400/40 text-indigo-200", dot: "bg-indigo-400 pulse-dot" },
-        error: { text: "Sync Issue", cls: "bg-rose-500/15 border-rose-400/30 text-rose-200", dot: "bg-rose-400" }
-      };
-      const s = states[state] || states.synced;
-      syncBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border shrink-0 ${s.cls}`;
-      syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${s.dot}"></span><span>${s.text}</span>`;
-    }
-
-    function askConfirm(text) {
-      return new Promise((resolve) => {
-        const modal = document.getElementById("confirm-modal");
-        document.getElementById("confirm-text").textContent = text;
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-
-        const cleanup = (val) => {
-          modal.classList.add("hidden");
-          modal.classList.remove("flex");
-          resolve(val);
-        };
-        document.getElementById("confirm-cancel").onclick = () => cleanup(false);
-        document.getElementById("confirm-ok").onclick = () => cleanup(true);
-      });
-    }
-
-    function formatBytes(bytes) {
-      if (!bytes) return "0 KB";
-      const k = 1024;
-      const sizes = ["B", "KB", "MB", "GB"];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
-    }
-
-    function getFileIcon(name = "") {
-      const ext = name.split(".").pop().toLowerCase();
-      if (ext === "ppt" || ext === "pptx") return "ph-file-ppt text-orange-300";
-      if (ext === "pdf") return "ph-file-pdf text-rose-300";
-      if (ext === "doc" || ext === "docx") return "ph-file-doc text-sky-300";
-      if (["png", "jpg", "jpeg", "webp"].includes(ext)) return "ph-file-image text-emerald-300";
-      return "ph-file-text text-indigo-200";
-    }
-    // =========================================================================
-    // 3. FIREBASE INITIALIZATION
-    // =========================================================================
-    const appId = typeof __app_id !== "undefined" ? __app_id : "nirvana-root-default";
-    const firebaseConfig = typeof __firebase_config !== "undefined"
-      ? JSON.parse(__firebase_config)
-      : {
-          apiKey: "YOUR_FIREBASE_API_KEY",
-          authDomain: "YOUR_PROJECT.firebaseapp.com",
-          projectId: "YOUR_PROJECT_ID",
-          storageBucket: "YOUR_PROJECT.appspot.com",
-          messagingSenderId: "000000000000",
-          appId: "1:000000000000:web:000000000000"
-        };
-
-    const firebaseApp = initializeApp(firebaseConfig);
-    const auth = getAuth(firebaseApp);
-    const db = getFirestore(firebaseApp);
-    const storage = getStorage(firebaseApp);
-
-    // Optional custom token auto-auth if environment provides it
-    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-      signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
-    }
-
-    // Auth UI Toggle
-    const tabLogin = document.getElementById("auth-tab-login");
-    const tabSignup = document.getElementById("auth-tab-signup");
-    const nameField = document.getElementById("name-field");
-    const authSubmit = document.getElementById("auth-submit");
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      if (mode === "login") {
-        tabLogin.classList.add("tab-active");
-        tabLogin.classList.remove("text-indigo-200/75");
-        tabSignup.classList.remove("tab-active");
-        tabSignup.classList.add("text-indigo-200/75");
-        nameField.classList.add("hidden");
-        authSubmit.querySelector("span").textContent = "Sign In to Vault";
-      } else {
-        tabSignup.classList.add("tab-active");
-        tabSignup.classList.remove("text-indigo-200/75");
-        tabLogin.classList.remove("tab-active");
-        tabLogin.classList.add("text-indigo-200/75");
-        nameField.classList.remove("hidden");
-        authSubmit.querySelector("span").textContent = "Create Private Vault";
+    // Request persistent storage so mobile browsers do not evict saved study files
+    async function requestPersistentStorage() {
+      try {
+        if (navigator.storage && typeof navigator.storage.persist === "function") {
+          await navigator.storage.persist();
+        }
+      } catch (err) {
+        console.warn("Storage persist request skipped:", err);
       }
     }
 
-    tabLogin.onclick = () => setAuthMode("login");
-    tabSignup.onclick = () => setAuthMode("signup");
-
-    // Email/Password Submit
-    document.getElementById("auth-form").onsubmit = async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
-      const name = document.getElementById("auth-name").value.trim();
-
-      authSubmit.disabled = true;
-      try {
-        if (authMode === "login") {
-          await signInWithEmailAndPassword(auth, email, password);
-          showToast("Welcome back to Nirvana Root!", "success");
-        } else {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          if (name) {
-            await updateProfile(cred.user, { displayName: name });
+    function openDB() {
+      if (dbInstance) return Promise.resolve(dbInstance);
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            const store = db.createObjectStore(STORE_NAME, { keyPath: "id" });
+            store.createIndex("by_slot", ["subjectId", "sectionKey", "slotName"], { unique: false });
           }
-          showToast("Your private vault is ready!", "success");
-        }
-      } catch (err) {
-        showToast(err.message.replace("Firebase: ", ""), "error");
-      } finally {
-        authSubmit.disabled = false;
-      }
-    };
-
-    // Google Sign-In
-    document.getElementById("google-signin-btn").onclick = async () => {
-      try {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-        showToast("Signed in with Google!", "success");
-      } catch (err) {
-        showToast(err.message.replace("Firebase: ", ""), "error");
-      }
-    };
-
-    // Instant Anonymous Cloud Session
-    document.getElementById("guest-signin-btn").onclick = async () => {
-      try {
-        await signInAnonymously(auth);
-        showToast("Cloud session started!", "success");
-      } catch (err) {
-        showToast(err.message.replace("Firebase: ", ""), "error");
-      }
-    };
-
-    // Sign Out
-    document.getElementById("signout-btn").onclick = async () => {
-      try {
-        if (unsubscribeDocs) {
-          unsubscribeDocs();
-          unsubscribeDocs = null;
-        }
-        await signOut(auth);
-        showToast("Signed out safely.", "info");
-      } catch (err) {
-        showToast("Could not sign out: " + err.message, "error");
-      }
-    };
-
-    // Auth State Observer
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (user) {
-        authScreen.classList.add("hidden");
-        appScreen.classList.remove("hidden");
-
-        const displayName = user.displayName || (user.isAnonymous ? "Cloud Scholar" : user.email?.split("@")[0] || "Student");
-        const initials = displayName.slice(0, 2).toUpperCase();
-        userAvatar.textContent = initials;
-        userEmailDisplay.textContent = user.email || `Vault ID: ${user.uid}`;
-
-        subscribeToUserDocs(user.uid);
-        renderApp();
-      } else {
-        authScreen.classList.remove("hidden");
-        appScreen.classList.add("hidden");
-        allUserDocs = [];
-      }
-    });
-    // =========================================================================
-    // 4. FIRESTORE REAL-TIME SYNC (Strict Path Rule)
-    // =========================================================================
-    function subscribeToUserDocs(uid) {
-      if (unsubscribeDocs) unsubscribeDocs();
-      const userDocsCol = collection(db, "artifacts", appId, "users", uid, "nirvana_docs");
-
-      unsubscribeDocs = onSnapshot(
-        userDocsCol,
-        (snapshot) => {
-          allUserDocs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          allUserDocs.sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
-          setSyncState("synced");
-          renderSlots();
-          updateSubjectCount();
-        },
-        (error) => {
-          console.error("Firestore sync error:", error);
-          setSyncState("error");
-          showToast("Cloud sync paused. Check permissions.", "error");
-        }
-      );
-    }
-
-    // Upload file to Firebase Storage + save metadata to Firestore
-    async function handleFileUpload(file, subjectId, sectionKey, slotName) {
-      if (!currentUser) return;
-      const maxSizeMB = 25;
-      if (file.size > maxSizeMB * 1024 * 1024) {
-        showToast(`File too large (max ${maxSizeMB}MB).`, "error");
-        return;
-      }
-
-      setSyncState("uploading");
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = `artifacts/${appId}/users/${currentUser.uid}/${subjectId}/${sectionKey}/${slotName}/${Date.now()}_${safeName}`;
-      const fileRef = storageRef(storage, path);
-
-      try {
-        // Upload binary to Storage
-        await uploadBytes(fileRef, file);
-        const downloadURL = await getDownloadURL(fileRef);
-
-        // Save metadata to Firestore
-        setSyncState("saving");
-        const userDocsCol = collection(db, "artifacts", appId, "users", currentUser.uid, "nirvana_docs");
-        await addDoc(userDocsCol, {
-          subjectId,
-          sectionKey,
-          slotName,
-          fileName: file.name,
-          fileSize: file.size,
-          fileType: file.type || "application/octet-stream",
-          storagePath: path,
-          downloadURL,
-          uploadedAt: Date.now()
-        });
-
-        setSyncState("synced");
-        showToast(`Saved "${file.name}" to ${slotName}`, "success");
-      } catch (err) {
-        console.error("Upload error:", err);
-        setSyncState("error");
-        showToast("Upload failed: " + (err.message || "Try again"), "error");
-      }
-    }
-
-    // Delete file from Storage + Firestore
-    async function handleDeleteDoc(docItem) {
-      if (!currentUser) return;
-      const ok = await askConfirm(`Remove "${docItem.fileName}" from ${docItem.slotName}?`);
-      if (!ok) return;
-
-      setSyncState("saving");
-      try {
-        if (docItem.storagePath) {
-          const fileRef = storageRef(storage, docItem.storagePath);
-          await deleteObject(fileRef).catch(() => {});
-        }
-        const docRef = doc(db, "artifacts", appId, "users", currentUser.uid, "nirvana_docs", docItem.id);
-        await deleteDoc(docRef);
-        setSyncState("synced");
-        showToast("Document deleted.", "info");
-      } catch (err) {
-        console.error("Delete error:", err);
-        setSyncState("error");
-        showToast("Failed to delete file.", "error");
-      }
-    }
-    // =========================================================================
-    // 5. RENDERING THE SUBJECTS, TABS & SLOTS
-    // =========================================================================
-    function renderSubjectRail() {
-      subjectRail.innerHTML = SUBJECTS.map((subj) => {
-        const active = subj.id === activeSubjectId;
-        return `
-          <button
-            data-subject-id="${subj.id}"
-            class="snap-start flex-none px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium border transition-all duration-200 active:scale-95 glass ${active ? "pill-active text-white" : "text-indigo-100/80 hover:bg-white/10"}"
-          >
-            ${subj.short}
-          </button>
-        `;
-      }).join("");
-
-      subjectRail.querySelectorAll("[data-subject-id]").forEach((btn) => {
-        btn.onclick = () => {
-          activeSubjectId = btn.dataset.subjectId;
-          renderApp();
         };
+        request.onsuccess = () => {
+          dbInstance = request.result;
+          resolve(dbInstance);
+        };
+        request.onerror = () => reject(request.error);
       });
     }
 
-    function updateSubjectCount() {
-      const count = allUserDocs.filter((d) => d.subjectId === activeSubjectId).length;
-      subjectFileCount.textContent = `${count} ${count === 1 ? "file" : "files"}`;
-    }
-
-    function renderSectionTabs() {
-      sectionTabs.querySelectorAll("[data-section]").forEach((btn) => {
-        const isActive = btn.dataset.section === activeSectionKey;
-        btn.classList.toggle("tab-active", isActive);
-        btn.classList.toggle("text-indigo-200/75", !isActive);
-        btn.onclick = () => {
-          activeSectionKey = btn.dataset.section;
-          renderSectionTabs();
-          renderSlots();
-        };
-      });
-    }
-
-    function renderSlots() {
-      const sec = SECTIONS[activeSectionKey];
-      const isSlides = activeSectionKey === "slides";
-
-      sectionHint.innerHTML = `
-        <span>${sec.hint}</span>
-        ${isSlides ? `<span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-200 text-[10px] font-semibold">PPT / PPTX</span>` : ""}
-      `;
-
-      slotsContainer.innerHTML = sec.slots.map((slotName) => {
-        const files = allUserDocs.filter(
-          (d) => d.subjectId === activeSubjectId && d.sectionKey === activeSectionKey && d.slotName === slotName
-        );
-        const inputId = `upload-${activeSubjectId}-${activeSectionKey}-${slotName.replace(/\s+/g, "-")}`;
-
-        const filesHtml = files.length
-          ? files.map((f) => `
-              <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-black/25 border border-white/10">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <i class="ph-fill ${getFileIcon(f.fileName)} text-xl shrink-0"></i>
-                  <div class="min-w-0">
-                    <p class="text-xs font-medium text-white truncate">${f.fileName}</p>
-                    <p class="text-[10px] text-indigo-200/60">${formatBytes(f.fileSize)}</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <a href="${f.downloadURL}" target="_blank" rel="noopener noreferrer" title="Open / Preview"
-                    class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-indigo-100 transition">
-                    <i class="ph ph-arrow-square-out text-sm"></i>
-                  </a>
-                  <a href="${f.downloadURL}" download="${f.fileName}" title="Download"
-                    class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-indigo-100 transition">
-                    <i class="ph ph-download-simple text-sm"></i>
-                  </a>
-                  <button data-delete-id="${f.id}" title="Delete"
-                    class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/20 flex items-center justify-center text-rose-200 transition">
-                    <i class="ph ph-trash text-sm"></i>
-                  </button>
-                </div>
-              </div>
-            `).join("")
-          : `<p class="text-[11px] text-indigo-200/50 italic px-1">No documents uploaded to ${slotName} yet.</p>`;
-
-        return `
-          <div class="rounded-2xl p-3.5 bg-white/[0.04] border border-white/10 hover:border-white/20 transition">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl ${isSlides ? "bg-orange-500/20 text-orange-200 border-orange-400/30" : "bg-indigo-500/20 text-indigo-200 border-indigo-400/30"} border flex items-center justify-center font-bold text-xs">
-                  ${files.length}
-                </div>
-                <div>
-                  <h3 class="text-sm font-semibold text-white">${slotName}</h3>
-                  <p class="text-[10px] text-indigo-200/60">
-                    ${isSlides ? "PowerPoint (.ppt / .pptx)" : "PDF, DOC, PPT, Images"}
-                  </p>
-                </div>
-                </div>
-
-              <label for="${inputId}"
-class="cursor-pointer px-3 py-2 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-xs font-semibold text-white flex items-center gap-1.5 active:scale-95 transition">
-                <i class="ph ph-upload-simple text-sm"></i>
-                <span>Upload</span>
-              </label>
-              <input
-                id="${inputId}"
-                type="file"
-                class="hidden"
-                accept="${sec.accept}"
-                data-slot="${slotName}"
-              />
-            </div>
-
-            <div class="space-y-2">${filesHtml}</div>
-          </div>
-        `;
-      }).join("");
-
-      // Bind upload listeners
-      slotsContainer.querySelectorAll('input[type="file"]').forEach((input) => {
-        input.onchange = async () => {
-          const file = input.files?.[0];
-          if (file) {
-            await handleFileUpload(file, activeSubjectId, activeSectionKey, input.dataset.slot);
-          }
-          input.value = "";
-        };
-      });
-
-      // Bind delete listeners
-      slotsContainer.querySelectorAll("[data-delete-id]").forEach((btn) => {
-        btn.onclick = () => {
-          const item = allUserDocs.find((d) => d.id === btn.dataset.deleteId);
-          if (item) handleDeleteDoc(item);
-        };
-      });
-    }
-
-    function renderApp() {
-      const subj = SUBJECTS.find((s) => s.id === activeSubjectId) || SUBJECTS[0];
-      activeSubjectTitle.textContent = subj.name;
-      renderSubjectRail();
-      renderSectionTabs();
-      renderSlots();
-      updateSubjectCount();
-    }
-
-    // =========================================================================
-    // 6. THREE.JS 3D PARTICLE SPHERE -> CUBE MORPH
-    // =========================================================================
-    const canvas = document.getElementById("bg-canvas");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.z = 4.5;
-
-    // Optimize particle count for mobile performance
-    const isMobile = window.innerWidth < 640;
-    const PARTICLE_COUNT = isMobile ? 950 : 1900;
-
-    const spherePositions = new Float32Array(PARTICLE_COUNT * 3);
-    const cubePositions = new Float32Array(PARTICLE_COUNT * 3);
-    const currentPositions = new Float32Array(PARTICLE_COUNT * 3);
-    const colors = new Float32Array(PARTICLE_COUNT * 3);
-
-    const colorA = new THREE.Color("#7c9cff");
-    const colorB = new THREE.Color("#c084fc");
-
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      // Sphere coordinates (Fibonacci-inspired random distribution)
-      const u = Math.random();
-      const v = Math.random();
-      const theta = u * 2.0 * Math.PI;
-      const phi = Math.acos(2.0 * v - 1.0);
-      const radius = 1.55 + (Math.random() - 0.5) * 0.18;
-
-      const sx = radius * Math.sin(phi) * Math.cos(theta);
-      const sy = radius * Math.cos(phi);
-      const sz = radius * Math.sin(phi) * Math.sin(theta);
-
-      spherePositions[i * 3] = sx;
-      spherePositions[i * 3 + 1] = sy;
-      spherePositions[i * 3 + 2] = sz;
-
-      // Cube coordinates (surface + light inner volume)
-      const side = 2.35;
-      let cx = (Math.random() - 0.5) * side;
-      let cy = (Math.random() - 0.5) * side;
-      let cz = (Math.random() - 0.5) * side;
-      const face = i % 3;
-      const sign = Math.random() > 0.5 ? 1 : -1;
-      if (face === 0) cx = (side / 2) * sign;
-      if (face === 1) cy = (side / 2) * sign;
-      if (face === 2) cz = (side / 2) * sign;
-
-      cubePositions[i * 3] = cx;
-      cubePositions[i * 3 + 1] = cy;
-      cubePositions[i * 3 + 2] = cz;
-
-      // Start as sphere
-      currentPositions[i * 3] = sx;
-      currentPositions[i * 3 + 1] = sy;
-      currentPositions[i * 3 + 2] = sz;
-
-      // Soft gradient color per particle
-      const mix = colorA.clone().lerp(colorB, Math.random());
-      colors[i * 3] = mix.r;
-      colors[i * 3 + 1] = mix.g;
-      colors[i * 3 + 2] = mix.b;
-    }
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(currentPositions, 3));
-    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-    const material = new THREE.PointsMaterial({
-      size: isMobile ? 0.036 : 0.032,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.85,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-
-    const particles = new THREE.Points(geometry, material);
-    scene.add(particles);
-
-    function handleResize() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      renderer.setSize(w, h);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-    handleResize();
-    window.addEventListener("resize", handleResize);
-
-    // Scroll morph factor
-    let targetMorph = 0;
-    function updateScrollMorph() {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      targetMorph = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    }
-    window.addEventListener("scroll", updateScrollMorph, { passive: true });
-
-    // Animation loop paused when tab hidden for battery efficiency
-    let isVisible = true;
-    document.addEventListener("visibilitychange", () => {
-      isVisible = !document.hidden;
-    });
-
-    function animate() {
-      requestAnimationFrame(animate);
-      if (!isVisible) return;
-
-      const posAttr = geometry.attributes.position;
-      const arr = posAttr.array;
-
-      for (let i = 0; i < arr.length; i++) {
-        const target = spherePositions[i] + (cubePositions[i] - spherePositions[i]) * targetMorph;
-        arr[i] += (target - arr[i]) * 0.06;
+    // Reconstruct a fresh Blob from stored ArrayBuffer (with fallback for legacy Blob records)
+    function docToBlob(docItem) {
+      const mimeType = docItem.mimeType || docItem.fileType || "application/octet-stream";
+      if (docItem.data instanceof ArrayBuffer) {
+        return new Blob([docItem.data], { type: mimeType });
       }
-      posAttr.needsUpdate = true;
-
-      particles.rotation.y += 0.0028;
-      particles.rotation.x += 0.0011;
-
-      renderer.render(scene, camera);
+      if (docItem.blob instanceof Blob) {
+        return docItem.blob;
+      }
+      return null;
     }
 
-    window.onload = function () {
-      animate();
-    };
-  </script>
-</body>
-</html>
+    async function saveDocument
 ```
